@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeWingz — Logo Animation v2 "Draw &amp; Take Flight"</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(40vw 40vw at 50% 45%,rgba(255,157,0,.16),transparent 65%),#030304}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(circle at 50% 45%,#000,transparent 70%)}
+header{padding:26px 5vw;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;opacity:.7}
+header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:0 5vw 70px;text-align:center}
+h1{font-size:clamp(26px,3.6vw,42px);letter-spacing:-.02em;margin-top:6px}
+p.s{opacity:.6;margin:12px auto 10px;max-width:560px;line-height:1.6}
+.stage{padding:30px 0 10px}.lv2{width:min(900px,92vw);height:auto;overflow:visible}
+.bar{display:flex;gap:12px;justify-content:center;margin:12px 0 44px;flex-wrap:wrap}
+.btn{padding:14px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(14px)}
+.btn.o{background:#ff9c00;color:#1a0f00;border-color:#ff9c00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.tile{border-radius:30px;padding:36px 16px;min-height:220px;display:grid;place-items:center;position:relative;overflow:hidden}
+.tile .lv2{width:92%}
+.o1{background:#000;border:1px solid rgba(255,255,255,.14)}
+.o2{background:#ff9c00}.o2 .v2 .s{stroke:#000}.o2 .v2 .eye{fill:#000}.o2 .v2 .sk,.o2 .v2 .spark{stroke:#000}
+.o3{background:#fff}.o3 .v2 .s{stroke:#ff9c00}
+.lab{position:absolute;left:16px;bottom:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
+</style></head><body>
+<div class="bg"></div>
+<header><span>CODEWINGZ · LOGO ANIMATION V2</span><a href="index.html">← All concepts</a></header>
+<main>
+<h1>Draw &amp; take flight</h1>
+<p class="s">The logo is traced in orange line-work, fills with white, then the wing fans open and flaps with speed streaks. A spark pops off the <b style="color:#ff9c00">W</b> and a sheen sweeps across.</p>
+<div class="stage" id="stage">{{V2}}</div>
+<div class="bar"><button class="btn o" id="re">↻ Replay</button><a class="btn" href="assets/codewingz-logo-animated-v2.svg" download>Download SVG</a></div>
+<div class="grid">
+<div class="tile o1">{{V2}}<span class="lab">On black</span></div>
+<div class="tile o2">{{V2}}<span class="lab">On brand orange</span></div>
+<div class="tile o3" style="color:#010101">{{V2W}}<span class="lab">On white</span></div>
+</div></main>
+<script>document.getElementById('re').onclick=()=>document.querySelectorAll('.lv2').forEach(s=>s.replaceWith(s.cloneNode(true)))</script>
+</body></html>

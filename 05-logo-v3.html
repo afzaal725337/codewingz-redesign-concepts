@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeWingz — Logo Animation v3 "Particle Assembly"</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(45vw 45vw at 50% 48%,rgba(13,80,225,.22),transparent 65%),radial-gradient(35vw 35vw at 50% 50%,rgba(255,157,0,.14),transparent 65%),#030305}
+header{padding:26px 5vw;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;opacity:.7}
+header a{color:#fff;text-decoration:none;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:0 5vw 60px;text-align:center}
+h1{font-size:clamp(26px,3.6vw,42px);letter-spacing:-.02em;margin-top:6px}
+p.s{opacity:.6;margin:12px auto 0;max-width:600px;line-height:1.6}
+.wrap{position:relative;width:min(1100px,94vw);aspect-ratio:1100/560;margin:10px auto}
+canvas{width:100%;height:100%;display:block;cursor:crosshair;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent)}
+.bar{display:flex;gap:12px;justify-content:center;margin:6px 0 30px;flex-wrap:wrap}
+.btn{padding:14px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(14px)}
+.btn.o{background:#ff9c00;color:#1a0f00;border-color:#ff9c00}
+.hint{font-size:13px;opacity:.5}
+</style></head><body>
+<div class="bg"></div>
+<header><span>CODEWINGZ · LOGO ANIMATION V3</span><a href="index.html">← All concepts</a></header>
+<main>
+<h1>Particle assembly</h1>
+<p class="s">Thousands of light particles fly in from the dark and lock into the CodeWingz mark. A shockwave pops, the logo sharpens — and you can scatter it with your cursor.</p>
+<div class="wrap"><canvas id="c"></canvas></div>
+<div class="bar"><button class="btn o" id="re">↻ Replay</button><button class="btn" id="ex">💥 Explode</button></div>
+<div class="hint">Move your mouse over the logo to push the particles. Touch works too.</div>
+</main>
+<script>
+const SHAPES={{SHAPES}};
+const VB={x:20,y:140,w:480,h:240};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,S,P=[],t0=0,mouse={x:-999,y:-999,active:false},lastMove=0,paths,boom=0;
+function layout(){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);
+  S=Math.min(W/VB.w,H/VB.h)*.96;
+  paths=SHAPES.map(s=>({p:new Path2D(s.d),c:s.c}));
+}
+function tf(c){c.setTransform(S,0,0,S,(W-VB.w*S)/2-VB.x*S,(H-VB.h*S)/2-VB.y*S)}
+function sample(){
+  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});
+  tf(c);paths.forEach(s=>{c.fillStyle=s.c;c.fill(s.p)});
+  c.beginPath();c.arc(203.26,180.55,5.6,0,7);c.fillStyle='#ff9c00';c.fill();
+  const d=c.getImageData(0,0,W,H).data;P=[];const step=Math.max(2,Math.round(W/330));
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+    const i=(y*W+x)*4;if(d[i+3]<200)continue;
+    const a=Math.random()*6.283,rad=W*(.45+Math.random()*.9);
+    const nx=(x/W);
+    P.push({tx:x,ty:y,x:W/2+Math.cos(a)*rad,y:H/2+Math.sin(a)*rad*.6,vx:0,vy:0,
+      c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,w:d[i]>240&&d[i+1]<200,delay:nx*1.1+Math.random()*.5,s:step*(.8+Math.random()*.5)});
+  }
+}
+function start(){t0=performance.now();boom=0;crisp=0}
+let crisp=0,ring=-1,last=performance.now();
+function frame(now){
+  const t=(now-t0)/1000;const dt=Math.min(3,(now-last)/16.667);last=now;const damp=Math.pow(.86,dt);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+  const idle=(now-lastMove)>1800;
+  // crisp logo fades in after assembly when idle
+  const ct=(t>3.1&&idle)?1:0;crisp+=(ct-crisp)*(1-Math.pow(.93,dt));
+  if(crisp>.01){ctx.save();ctx.globalAlpha=crisp;tf(ctx);paths.forEach(s=>{ctx.fillStyle=s.c;ctx.fill(s.p)});ctx.beginPath();ctx.arc(203.26,180.55,5.6,0,7);ctx.fillStyle='#ff9c00';ctx.fill();ctx.restore();ctx.setTransform(1,0,0,1,0,0)}
+  // shockwave
+  if(t>2.5&&t<3.6){const k=(t-2.5)/1.1;ctx.save();ctx.strokeStyle=`rgba(255,156,0,${.8*(1-k)})`;ctx.lineWidth=3*(1-k)*(W/1000)+1;ctx.beginPath();ctx.ellipse(W/2,H/2,k*W*.55,k*W*.3,0,0,7);ctx.stroke();
+    const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.4*k+10);g.addColorStop(0,`rgba(255,200,120,${.22*(1-k)})`);g.addColorStop(1,'rgba(255,156,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+  const pr=140*(W/1100);
+  const showP=1-crisp*.98;
+  ctx.globalCompositeOperation='lighter';
+  for(const p of P){
+    if(t>p.delay){
+      const k=reduce?1:Math.min(1,(t-p.delay)/1.2);
+      p.vx+=(p.tx-p.x)*.03*(.3+k*.7)*dt;p.vy+=(p.ty-p.y)*.03*(.3+k*.7)*dt;
+    }else{p.x+=Math.sin(now/400+p.tx)*.4*dt;p.y+=Math.cos(now/430+p.ty)*.4*dt}
+    if(mouse.active){const dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;if(d2<pr*pr){const d=Math.sqrt(d2)||1,f=(1-d/pr)*7;p.vx+=dx/d*f*dt;p.vy+=dy/d*f*dt}}
+    if(boom){p.vx+=(Math.random()-.5)*boom*3;p.vy+=(Math.random()-.5)*boom*3}
+    p.vx*=damp;p.vy*=damp;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const sp=Math.min(1,Math.hypot(p.vx,p.vy)/6);
+    ctx.globalAlpha=(t>p.delay?1:.35)*showP;
+    ctx.fillStyle=sp>.25?`rgb(255,${180-sp*60|0},${60})`:p.c;
+    const s=p.s*(1+sp*.6);ctx.fillRect(p.x-s/2,p.y-s/2,s,s);
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  boom*=.8;if(boom<.05)boom=0;
+  requestAnimationFrame(frame);
+}
+function pos(e){const r=cv.getBoundingClientRect(),dpr=W/r.width;mouse.x=(e.clientX-r.left)*dpr;mouse.y=(e.clientY-r.top)*dpr;mouse.active=true;lastMove=performance.now()}
+cv.addEventListener('pointermove',pos);cv.addEventListener('pointerdown',pos);
+cv.addEventListener('pointerleave',()=>{mouse.active=false});
+document.getElementById('re').onclick=()=>{sample();start()};
+document.getElementById('ex').onclick=()=>{boom=12;lastMove=performance.now()};
+addEventListener('resize',()=>{layout();sample()});
+layout();sample();start();requestAnimationFrame(frame);
+</script></body></html>

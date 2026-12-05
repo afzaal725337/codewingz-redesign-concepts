@@ -514,6 +514,17 @@ const plate=document.querySelector('#plate svg');if(plate)plate.style.visibility
  const G=Array.from({length:N},(_,i)=>({type:TYPES[i%TYPES.length],sd:Math.random()*6,z0:i*DEPTH/N,ph:Math.random()*6.28,ox:(i%2?1:-1)*(.16+Math.random()*.4),oy:(Math.random()-.5)*.6,sw:.35+Math.random()*.4,roll:(Math.random()-.5)*.35}));
  const S=Array.from({length:mobile?36:84},()=>({a:Math.random()*TAU,r:Math.random()}));
  const COLS=Array.from({length:mobile?0:12},(_,i)=>({x:(i+.5)/(mobile?5:14),o:Math.random()*900,sp:.6+Math.random()*.9,ch:Array.from({length:10},()=>Math.random()<.5?'0':'1')}));
+
+ /* keep text readable: feather-erase the background behind every text block */
+ const SAFE=['h1','.lead','.hero .row','.status','#stmt','.head h2','.head .sub','.cta h2','.cta .sub'];let safeEls=null;
+ function erase(){
+  if(!safeEls)safeEls=SAFE.flatMap(q=>[...document.querySelectorAll(q)]);
+  c.globalCompositeOperation='destination-out';
+  for(const el of safeEls){const r=el.getBoundingClientRect();if(!r.width||r.bottom<-90||r.top>innerHeight+90)continue;
+   const x=r.left*dpr,y=r.top*dpr,w=r.width*dpr,h=r.height*dpr;
+   for(let i=0;i<5;i++){const p=(64-i*14)*dpr;c.fillStyle='rgba(0,0,0,.36)';c.beginPath();if(c.roundRect)c.roundRect(x-p,y-p,w+2*p,h+2*p,p*.7);else c.rect(x-p,y-p,w+2*p,h+2*p);c.fill()}}
+  c.globalCompositeOperation='source-over';
+ }
  let sp=scrollY,prev=sp,vel=0;const T0=performance.now();
  function render(now){
   t=reduceM?0:(now-T0)/1000;sp+=(scrollY-sp)*.09;vel+=((sp-prev)-vel)*.2;prev=sp;
@@ -532,7 +543,7 @@ const plate=document.querySelector('#plate svg');if(plate)plate.style.visibility
   /* AI / software objects, far ones first */
   const arr=G.map(g=>({g,z:((g.z0+D)%DEPTH+DEPTH)%DEPTH})).sort((a,b)=>b.z-a.z);
   for(const {g,z} of arr){
-   const f=380/(z+120),sc=f*U*2.1;al=Math.min(1,z/520)*(1-Math.pow(z/DEPTH,1.3))*.6*k;if(al<.012)continue;
+   const f=380/(z+120),sc=f*U*2.1;al=Math.min(1,z/520)*(1-Math.pow(z/DEPTH,1.3))*.52*k;if(al<.012)continue;
    const x=vx+g.ox*W*f*1.25,y=vy+g.oy*H*f*1.05,sx=Math.cos(Math.sin(t*g.sw+g.ph)*.7+sp*.0004*0);
    c.save();c.translate(x,y);c.rotate(g.roll+Math.sin(t*.2+g.ph)*.05);c.scale(sx*sc*dpr,sc*dpr);
    c.lineWidth=1.5/sc;c.lineJoin='round';c.lineCap='round';
@@ -544,6 +555,7 @@ const plate=document.querySelector('#plate svg');if(plate)plate.style.visibility
   if(v>.03){c.lineWidth=1.3*dpr;c.strokeStyle=`rgba(255,157,0,${.5*v})`;c.beginPath();
    for(const p of S){const r0=(((p.r-sp*.0016)%1)+1)%1,rr_=(.1+r0*.75)*Math.min(W,H)*1.1,len=rr_*(.18+v*.5),co=Math.cos(p.a),si=Math.sin(p.a);
     c.moveTo(vx+co*rr_,vy+si*rr_);c.lineTo(vx+co*(rr_+len),vy+si*(rr_+len))}c.stroke()}
+  erase();
  }
  let skip=0;function loop(now){if(!document.hidden&&!document.body.classList.contains('lock')){if(!mobile||(skip^=1))render(now)}if(!reduceM)requestAnimationFrame(loop)}
  requestAnimationFrame(loop);if(reduceM){addEventListener('scroll',()=>requestAnimationFrame(render),{passive:true})}
